@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/fetch-political-news.js",
     "build": "vite build",
     "preview": "vite preview"
   },

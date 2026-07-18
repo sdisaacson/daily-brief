@@ -33,26 +33,12 @@ async function fetchHackerNews() {
 }
 
 async function fetchNewsAPI() {
-  const API_KEY = import.meta.env.VITE_NEWS_API_KEY;
-  if (!API_KEY) return [];
-
   try {
-    const res = await fetch(
-      `https://newsapi.org/v2/top-headlines?country=us&category=politics&pageSize=6&apiKey=${API_KEY}`
-    );
-    const data = await res.json();
-
-    if (data.status !== 'ok') return [];
-
-    return data.articles.map((a, i) => ({
-      id: `pol-${i}`,
-      title: a.title,
-      url: a.url,
-      source: a.source?.name || 'News Source',
-      time: new Date(a.publishedAt).toLocaleDateString(),
-      category: 'politics',
-      image: a.urlToImage,
-    }));
+    const res = await fetch('/political-news.json');
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    }
+    return await res.json();
   } catch (err) {
     console.error('NewsAPI fetch failed:', err);
     return [];
