@@ -1,0 +1,63 @@
+name: Build and Deploy Daily Brief
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 6:05 AM EST = 11:05 AM UTC (EST is UTC-5, no DST adjustment needed for cron)
+    - cron: '5 11 * * *'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        env:
+          VITE_NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
+        run: npm run build
+
+      # Option 1: Deploy to GitHub Pages (free, no external service needed)
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+
+      # Option 2: Deploy to Vercel (uncomment if using Vercel)
+      # - name: Deploy to Vercel
+      #   uses: amondnet/vercel-action@v25
+      #   if: github.ref == 'refs/heads/main'
+      #   with:
+      #     vercel-token: ${{ secrets.VERCEL_TOKEN }}
+      #     vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+      #     vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+      #     vercel-args: '--prod'
+      #     working-directory: ./dist
+
+      # Option 3: Deploy to Netlify (uncomment if using Netlify)
+      # - name: Deploy to Netlify
+      #   uses: nwtgck/actions-netlify@v3.0
+      #   if: github.ref == 'refs/heads/main'
+      #   with:
+      #     publish-dir: './dist'
+      #     production-branch: main
+      #     github-token: ${{ secrets.GITHUB_TOKEN }}
+      #     deploy-message: "Deploy from GitHub Actions"
+      #   env:
+      #     NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      #     NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
